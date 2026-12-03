@@ -1,0 +1,110 @@
+<!--
+  Agent page template for the console skill. Yours to restyle or extend.
+  Filled in when the skill renders it: __NAME_HTML__ (the agent's name), __CONSOLE_HREF__ (link back to
+  the console, empty when there is none), and the "console:core" line near the end, where the skill
+  puts the script that does the sending, the doorbell and the live conversation.
+  That script finds elements by id: who, back, back-hint, link, talk, composer, draft, send, note.
+  Keep those ids. Everything else, markup and styles, is free. Add your own script before or after the core line.
+-->
+<title>__NAME_HTML__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Layout: one screen for one agent. Slim header, the exchange scrolls in the middle, the composer stays at the bottom. */
+  :root {
+    --bg: #f3f6f8;
+    --surface: #ffffff;
+    --ink: #16222c;
+    --muted: #586673;
+    --line: #d5dde4;
+    --accent: #0b6e8f;
+    --on-accent: #ffffff;
+    --mine: #dcecf2;
+    --good: #17794a;
+    --warn: #8f5b00;
+    --bad: #b3261e;
+    --font-display: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+    --font-body: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f161c; --surface: #17212a; --ink: #e5edf3; --muted: #93a3b2; --line: #2a3742;
+      --accent: #5cc1e0; --on-accent: #06222c; --mine: #1d3a47; --good: #5fd08f; --warn: #e3b457; --bad: #ff8a80;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f161c; --surface: #17212a; --ink: #e5edf3; --muted: #93a3b2; --line: #2a3742;
+    --accent: #5cc1e0; --on-accent: #06222c; --mine: #1d3a47; --good: #5fd08f; --warn: #e3b457; --bad: #ff8a80;
+    color-scheme: dark;
+  }
+
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+  .agent-page {
+    height: 100%; max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  header { padding-block: 1rem 0.75rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem 1rem; flex-wrap: wrap; }
+  .id { display: flex; align-items: baseline; gap: 0.9rem; min-width: 0; }
+  h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; margin: 0; }
+  .back { color: var(--accent); font-weight: 600; font-size: 0.88rem; }
+  .label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+
+  .talk { flex: 1; min-height: 0; overflow-y: auto; padding-block: 1rem; display: flex; flex-direction: column; gap: 0.9rem; }
+  .turn { display: flex; flex-direction: column; gap: 0.2rem; max-width: 86%; min-width: 0; }
+  .turn.user { align-self: flex-end; align-items: flex-end; }
+  .turn.agent { align-self: flex-start; align-items: flex-start; }
+  .said { padding: 0.6rem 0.85rem; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .turn.user .said { background: var(--mine); border-bottom-right-radius: 3px; }
+  .turn.agent .said { background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 3px; }
+  .meta { font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+  .meta button { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+  .working { align-self: flex-start; color: var(--muted); font-size: 0.88rem; display: flex; gap: 0.5rem; align-items: center; font-variant-numeric: tabular-nums; }
+  .pulse { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+  .empty { color: var(--muted); margin: auto 0; max-width: 46ch; }
+
+  .composer { border-top: 1px solid var(--line); padding-block: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .line { display: flex; gap: 0.5rem; align-items: flex-end; }
+  textarea {
+    flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.75rem; resize: none;
+    min-height: 2.75rem; max-height: 11rem;
+  }
+  textarea:focus-visible, .send:focus-visible, .meta button:focus-visible, .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .send {
+    font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 0.6rem 1.1rem; height: 2.75rem;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+  }
+  .send:disabled { cursor: not-allowed; opacity: 0.45; }
+  .note { font-size: 0.78rem; color: var(--muted); }
+</style>
+
+<div class="agent-page">
+  <header>
+    <div class="id">
+      <h1 id="who">__NAME_HTML__</h1>
+      <a class="back" id="back" href="__CONSOLE_HREF__">Console</a>
+    </div>
+    <span class="label" id="link">connecting</span>
+  </header>
+
+  <main class="talk" id="talk" aria-live="polite">
+    <p class="empty">Nothing said yet. Type below and press Send.</p>
+  </main>
+
+  <form class="composer" id="composer" autocomplete="off">
+    <div class="line">
+      <textarea id="draft" rows="1" placeholder="Message" aria-label="Message" maxlength="4000" disabled></textarea>
+      <button class="send" id="send" type="submit" disabled>Send</button>
+    </div>
+    <p class="note" id="note">Enter sends. Shift and Enter starts a new line.<span id="back-hint"> With the box empty, the Left arrow goes back to the console.</span></p>
+  </form>
+</div>
+
+<!-- console:core -->

@@ -1,0 +1,89 @@
+<!--
+  Console template for the console skill. Yours to restyle or extend.
+  Filled in when the skill renders it: __AGENCY_HTML__ (the agency's name) and the "console:core" line
+  near the end, where the skill puts the script that loads the agents and handles the keys.
+  That script finds elements by id: agents, state. It builds each row as one link with the classes
+  agent, on, off, mark, info, who, role, go. Keep the ids; restyle the classes as you like.
+-->
+<title>__AGENCY_HTML__ Console</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Layout: one narrow column. The list of agents is the page; a row is one link, and the keys move through the rows. */
+  :root {
+    --bg: #f3f6f8;
+    --surface: #ffffff;
+    --ink: #16222c;
+    --muted: #586673;
+    --line: #d5dde4;
+    --accent: #0b6e8f;
+    --pick: #dcecf2;
+    --font-display: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+    --font-body: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f161c; --surface: #17212a; --ink: #e5edf3; --muted: #93a3b2; --line: #2a3742;
+      --accent: #5cc1e0; --pick: #1d3a47;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f161c; --surface: #17212a; --ink: #e5edf3; --muted: #93a3b2; --line: #2a3742;
+    --accent: #5cc1e0; --pick: #1d3a47;
+    color-scheme: dark;
+  }
+
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+  .page {
+    max-width: 40rem; margin: 0 auto; padding-block: 2rem 3rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 1.25rem;
+  }
+  h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.2; margin: 0; }
+  p { margin: 0; }
+  .lede { color: var(--muted); max-width: 56ch; margin-top: 0.4rem; }
+  .label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  kbd {
+    font-family: var(--font-mono); font-size: 0.8em; border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 4px; padding: 0.05rem 0.35rem; background: var(--surface);
+  }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem 1rem; flex-wrap: wrap; }
+  .agents { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; outline: none; overflow: hidden; }
+  .agents:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .agent {
+    display: grid; grid-template-columns: 1.2rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline;
+    padding: 0.75rem 1rem; border-bottom: 1px solid var(--line);
+    color: inherit; text-decoration: none;
+  }
+  a.agent { cursor: pointer; }
+  a.agent:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .agent:last-child { border-bottom: 0; }
+  .agent.on { background: var(--pick); }
+  .agent .mark, .agent .go { color: var(--accent); font-weight: 600; }
+  .agent .info { min-width: 0; display: flex; flex-direction: column; }
+  .agent .who { font-weight: 600; overflow-wrap: anywhere; }
+  .agent .role { color: var(--muted); font-size: 0.9rem; }
+  .agent.off .who { color: var(--muted); }
+  .empty { color: var(--muted); padding: 0.9rem 1rem; }
+  .keys { color: var(--muted); font-size: 0.88rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+</style>
+
+<div class="page">
+  <header>
+    <h1>__AGENCY_HTML__ console</h1>
+    <p class="lede">Pick an agent to talk to.</p>
+  </header>
+
+  <div class="head"><span class="label">Agents</span><span class="label" id="state">loading</span></div>
+  <div class="agents" id="agents" tabindex="0" aria-label="Agents"><p class="empty">Loading the agents.</p></div>
+  <p class="keys">
+    <span><kbd>↑</kbd> <kbd>↓</kbd> move</span>
+    <span><kbd>Enter</kbd> open</span>
+    <span>with an agent, <kbd>←</kbd> on an empty message box comes back here</span>
+  </p>
+</div>
+
+<!-- console:core -->

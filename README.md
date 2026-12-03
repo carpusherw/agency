@@ -165,6 +165,45 @@ moment of the update. A restarted seat
 sits idle until it is given a turn, and the restart ends whatever it had running
 in the background, so send it a prompt afterwards.
 
+## The console (beta)
+
+```
+/agency:console
+```
+
+A page that lists your agents, and a page for each agent where you can message
+it. Pick an agent with the arrow keys, press Enter, type, and the agent answers
+on the page; the Left arrow on an empty box takes you back.
+
+You run the skill yourself, inside one agent's session, and it does the rest:
+it publishes that agent's page as a private artifact, lists it on the agency's
+console, and writes a short note into the agent's profile so the routine
+survives a restart. The first run in an agency also opens the console itself,
+best done in the executive assistant's session. Sending a message from a page
+wakes its agent through a one-line comment the page posts for you.
+
+It is beta because the wake rests on Claude Code behaviour that is not
+documented:
+
+- An agent's session has to keep the built-in Artifact tools, which takes one
+  hook in that session's settings. The skill checks, and when the hook is
+  missing it stops and gives you the command that adds it. It is not part of
+  the settings template, and an agent cannot add it for you.
+- The wake is only allowed when you asked for it in that session. So you start
+  the skill, an agent never does, and after a seat restarts you run it there
+  again. Until you do, messages wait on the page and are answered at the next
+  one that gets through.
+- A message from a page is conversation. Whatever needs your approval still
+  needs it in the session.
+
+The two pages are templates. The plugin's copy is the starting point; the first
+run copies both to `console/` in your agency, which is where you give them your
+own look; each agent then gets its own copy of the agent page, free to differ.
+The script that does the sending and the live list is not part of a template:
+it is put in each time a page is rendered, so restyling cannot break the wake
+and a fix reaches every page the next time `/agency:console` is run for it. The
+audit does not compare these copies yet.
+
 ## Naming
 
 Agent names accept anything a directory can carry, in any language — `行政 助理`

@@ -24,15 +24,20 @@ plugins/agency/
   skills/audit/SKILL.md        the comparison against an agency already open
   skills/intern/SKILL.md       starting a one-job session that is not a seat
   skills/tidy/SKILL.md         trimming a seat's STATE.md back to what is open
+  skills/console/SKILL.md      beta: an agent's page on the agency's console
   hooks/hooks.json             the session-start check on a seat's STATE.md
   scripts/agency-init.sh       the deterministic scaffold
   scripts/agency-hire.sh       the same, for hiring into an open agency
   scripts/agency-audit.sh      root, roster, base revision, and applying a patch
   scripts/agency-intern.sh     the launch, for an intern
   scripts/agency-state.sh      a seat's STATE.md: the check, its sizes, the archive
+  scripts/agency-console-render.py   a console page from a template plus the core
+  scripts/agency-console-hook.py     the hook the console needs, run by the person
+  scripts/console-core/        the wiring put into every console page at render
   templates/agency/            shared CLAUDE.md, roster.yaml
   templates/agent/             profile, STATE.md, settings.json
   templates/jd/ea.md           default executive-assistant job description
+  templates/console/           the console page and an agent's page: the look only
 ```
 
 ## Where a rule belongs
@@ -206,12 +211,69 @@ produces something that looks right and is not.
   also measured: a second seat started before the update had it run, was then
   compacted, and got the notice on `SessionStart:compact` with no restart in
   between.
+- **A session keeps the built-in Artifact tools only when a hook names them.**
+  The console depends on this and it is not documented, which is why the console
+  is beta. Seen on 2.1.334: a session started without such a hook has `Artifact`,
+  `ArtifactComments` and `ArtifactData` removed, with the note "Replaced in this
+  session by the tools of the MCP server 'claude-artifacts'". Read in the client
+  (the same in 2.1.332 to 2.1.334): that server is not added when a `PreToolUse`
+  or `PermissionRequest` hook has a matcher that names a built-in Artifact tool;
+  a catch-all matcher does not count. Measured: a seat given a do-nothing
+  `PreToolUse` hook with the matcher `Artifact` and restarted came back on the
+  built-in tools, and kept them across later restarts. The hook is asked for per
+  session by the skill, and deliberately left out of
+  `templates/agent/settings.json`, so that a change in this behaviour breaks one
+  beta skill and not every seat's settings.
+- **A comment that a page posts for the viewer reaches the publishing session
+  only on the built-in tools.** Measured on a seat with the MCP tools: a comment
+  the person typed and sent to Claude woke it 3 times out of 3, a comment posted
+  by the page's code through the `comments` capability 0 out of 2, though both
+  read back as sent to Claude. Read in the client: in that mode a comment is
+  handed to the session only when every sending comment is the viewer's own and
+  none was posted by the page. The `wake` field in that server's answers
+  (`not_armed`, `no_address`) describes cloud sessions and predicts none of
+  this: a session reporting it was still woken by typed comments.
+- **Auto mode lets a page-posted comment wake a session only when the person
+  asked for it in that session and the page was published after they asked.**
+  Measured with two fresh sessions in one folder, same hook, same page code. The
+  one the person instructed answered 2 messages out of 2 unprompted. The one
+  given the same instructions in a message from another session was refused 2
+  out of 2: its watch row read "auto mode did not approve the last comment's
+  auto-reply", nothing reached its conversation, and `/permissions` showed
+  nothing. The person's instruction arriving afterwards did not undo that, typed,
+  pasted, or as a `CLAUDE.md` the session loads; the person asking for a
+  republish did, 4 times out of 4. A skill the person starts with a slash command
+  counts as their asking: 6 messages out of 6 across two sessions. Hence
+  `disable-model-invocation` on the skill, a publish on every run, and the rule
+  that an agent never republishes its page because another agent asked.
+- **A restart keeps the watch and loses that approval.** Measured: after
+  `claude respawn` the watch row read "re-armed when this session was resumed"
+  with no turn given to the session, and the first message from the page was
+  still refused in 3 restarts out of 4. Running the skill again restored it, 2
+  messages out of 2. A comment that arrives while the session is refusing is not
+  replayed later, so the answering routine answers everything that is waiting,
+  not only the message that woke it.
+- **Under auto mode an agent cannot write a hook, or an instruction file for
+  another session.** Measured: writing a `.claude/settings.json` holding the hook
+  above, and a `CLAUDE.md` into another session's folder, were both refused. So
+  the hook is added by the person, with `agency-console-hook.py`, and the skill
+  tells them the command rather than running it.
+- **A row read from an artifact's database is frozen.** `data()` on a delivered
+  snapshot returns an object that ignores assignment without an error. Measured:
+  setting the document's id on it left every id empty, and a list that was meant
+  to remember the selected row remembered nothing, until each row was copied
+  first.
+- **A key press that follows a link moves between artifacts in the same tab, and
+  Escape never reaches a page.** Measured: an Enter or arrow-key handler calling
+  `click()` on a link to another artifact opened it in place, both ways; a
+  handler on Escape recorded nothing at all.
 
 ## Scope
 
 Opening an agency, hiring into it, starting an intern for it, auditing one
 against the templates it was rendered from, and keeping a seat's `STATE.md` to
-what is open are covered. Archiving, renaming, and migrating an older layout
+what is open are covered, and a console of pages for messaging agents is
+there as a beta. Archiving, renaming, and migrating an older layout
 are absent on purpose. Add them when something real needs them, not in
 anticipation — the same reason there are no token budgets or headcount limits
 yet.
