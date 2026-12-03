@@ -25,7 +25,7 @@
   function render() {
     var box = $("agents");
     box.textContent = "";
-    if (!agents.length) { box.appendChild(el("p", "empty", "No agents yet. An agent appears here once /console has been run in its session.")); return; }
+    if (!agents.length) { box.appendChild(el("p", "empty", "No agents yet. An agent appears here once /agency:console has been run in its session.")); return; }
     if (at >= agents.length) at = agents.length - 1;
     agents.forEach(function (a, i) {
       var url = safeUrl(a.url);
@@ -49,8 +49,16 @@
 
   document.addEventListener("keydown", function (ev) {
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
-    if (ev.key === "ArrowDown") { ev.preventDefault(); if (at < agents.length - 1) { at++; remember(agents[at].id); render(); } return; }
-    if (ev.key === "ArrowUp") { ev.preventDefault(); if (at > 0) { at--; remember(agents[at].id); render(); } return; }
+    // Down on the last agent goes to the first and Up on the first to the last, so a template that
+    // draws the agents in a ring has no dead end.
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      ev.preventDefault();
+      if (agents.length > 1) {
+        at = (at + (ev.key === "ArrowDown" ? 1 : agents.length - 1)) % agents.length;
+        remember(agents[at].id); render();
+      }
+      return;
+    }
     if (ev.key === "Enter" || ev.key === "ArrowRight") {
       var row = $("row-" + at);
       if (row && row.href) { ev.preventDefault(); row.click(); }   // followed straight from the key press, so it opens in place
