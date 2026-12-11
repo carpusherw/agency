@@ -90,10 +90,10 @@ produces something that looks right and is not.
   transcript, drops out of `claude agents`, and its id cannot be resumed — so
   the scaffold sends a first prompt rather than leaving the agent idle. One
   exchange is enough to make the session durable.
-- **A session name loses a zero-width joiner.** U+200D is replaced with a
-  space, so a combined emoji such as 🧑‍💼 arrives as `🧑 💼`. Everything else
-  survives byte-exact, variation selectors included, so an agency's logoji is
-  restricted to a single glyph and the script rejects the rest.
+- **A session name keeps a combined emoji since Claude Code 2.1.337.** Before
+  that U+200D was replaced with a space, so 🧑‍💼 arrived as `🧑 💼`. Names
+  survive byte-exact, variation selectors and joiners included, so an agency's
+  logoji may be any one emoji; the script rejects only whitespace.
 - **An `AskUserQuestion` option carrying a `preview` costs the question its
   `Type something.` row.** The preview switches the prompt to a side-by-side
   layout and the typed-answer row does not come with it, so a question that

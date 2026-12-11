@@ -69,6 +69,9 @@ so the agent keeps its profile, its permissions and its conversation, and the
 roster does not change. It works on a stopped session as well as a running one,
 and a running one comes back on the current Claude Code.
 
+`claude respawn --all` restarts every background session on the machine, the
+person's own outside the roster included. Use it only when they ask for that.
+
 `respawn` needs the session's background record, and `claude rm` deletes it.
 When it answers "No job matching" for the short id, start the agent from its own
 folder instead:

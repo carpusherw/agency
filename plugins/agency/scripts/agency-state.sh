@@ -100,15 +100,24 @@ sections_of() { grep -c '^## ' "$1" || true; }
 # ---------------------------------------------------------------------- check
 
 cmd_check() {
-  local dir="" state bytes limit
+  local dir="" input="" state bytes limit
   # The hook hands over the session's working directory on stdin. Run by hand
   # there is no stdin to read, and waiting on a terminal would hang.
+  #
+  # A subagent that compacts fires this hook too, with its own agent_id. It is
+  # not the seat, so it gets no notice. The id goes first on its own line; a
+  # path can hold anything but a newline.
   if [ ! -t 0 ]; then
-    dir="$(python3 -c 'import json, sys
+    input="$(python3 -c 'import json, sys
 try:
-    print(json.load(sys.stdin).get("cwd", ""))
+    d = json.load(sys.stdin)
+    print("subagent" if d.get("agent_id") else "session")
+    print(d.get("cwd", ""))
 except Exception:
     pass' 2>/dev/null || true)"
+    case "$input" in subagent*) return 0 ;; esac
+    dir="${input#*$'\n'}"
+    [ "$dir" != "$input" ] || dir=""
   fi
   [ -n "$dir" ] || dir="$PWD"
 

@@ -91,14 +91,7 @@ Ask. The first seat is an executive assistant and gets `auto` without a
 question, but a later agent's scope is a real choice — suggest one from the job
 description and let the user settle it.
 
-- `default` — asks before acting. A background agent in this mode blocks on its
-  first tool call, so choose it only for a seat someone will attend to.
-- `acceptEdits` — edits files without asking, asks for the rest. It still blocks
-  on reading anything outside its own folder, the agency's roster included, so
-  it suits a seat that works within its own directory and has someone attending.
-- `auto` — acts on the user's behalf, and the only one of these a background
-  seat runs unattended on. What an assistant or an operator wants.
-- `plan` — reads and plans, changes nothing.
+The choice is one of `default`, `acceptEdits`, `auto` or `plan`.
 
 The mode is enforced because it lives in the seat's own `settings.json`. A limit
 written into a profile is a suggestion.
@@ -130,6 +123,12 @@ it was hired from.
 
 If the launch fails the script still succeeds — the seat is written, the roster
 entry says `session_id: null`, and the report says how to start it by hand.
+
+Claude Code starts a background session only in a folder it trusts: one whose
+trust prompt was accepted, or a folder inside one. Elsewhere the launch is
+refused unless `--trust` was passed, and the script's report carries Claude
+Code's own line saying where to run `claude` once to accept the prompt. After
+that, the start command the script printed works.
 
 ## Report
 
