@@ -33,10 +33,9 @@ a choice reads as `🧭 Waypoint`.
 The suggestions are a starting point — whatever they answer is the name. If they
 name it themselves, suggest a logoji afterwards.
 
-A logoji is a single emoji, with no zero-width joiner. A combined emoji
-like 🧑‍💼 — person, joiner, briefcase — is split apart in a session name and
-arrives as `🧑 💼`. The script rejects those, so suggest one glyph: 🏢 💼 🎩 🛰
-🗂 🧭 ✨ all survive intact.
+A logoji is a single emoji. A combined one like 🧑‍💼 — person, joiner,
+briefcase — counts as one. The script rejects whitespace, so suggest one emoji,
+not several: 🏢 💼 🎩 🛰 🗂 🧭 ✨.
 
 ### 2. Where should the agency live?
 
@@ -94,6 +93,13 @@ assigns its own session id: the roster can only record a real one by reading it
 back afterwards. If the launch fails the script still succeeds — the agency is
 written, `session_id` is left null, and the report says how to start the agent
 by hand.
+
+Claude Code starts a background session only in a folder it trusts: one whose
+trust prompt was accepted, or a folder inside one. Elsewhere the launch is
+refused, and the script's report carries Claude Code's own line saying where to
+run `claude` once to accept the prompt. Accepting it for the agency's root covers
+every seat hired into it later. After that, the start command the script
+printed works.
 
 ## Report
 

@@ -20,8 +20,7 @@ usage: agency-init.sh --root <path> --agency <agency name> --name <agent name>
   --name     what this agent is called. Anything a directory can be called, in
              any language.
   --jd-file  file holding the agent's job description (becomes its profile)
-  --logoji   the agency's mark: one emoji, no whitespace, no zero-width
-             joiner. Default: 🏢
+  --logoji   the agency's mark: one emoji, no whitespace. Default: 🏢
   --title    this agent's title for the roster. Default: Executive Assistant
 USAGE
   exit 2
@@ -58,15 +57,13 @@ case "$AGENCY" in
   *$'\n'*|*$'\t'*) die "agency name cannot contain newlines or tabs" ;;
 esac
 
-# The logoji is one emoji, and it has to survive a session name. A zero-width
-# joiner there is
-# replaced with a space, so a combined emoji like the office worker (person +
-# ZWJ + briefcase) arrives as two. Whitespace is rejected rather than a
-# codepoint count, because a legitimate emoji may carry a variation selector —
-# 🗂️ is U+1F5C2 U+FE0F — and those survive intact.
+# The logoji is one emoji, and it has to survive a session name. Whitespace is
+# rejected rather than a codepoint count, because one emoji may be several
+# codepoints: 🗂️ carries a variation selector (U+1F5C2 U+FE0F) and the office
+# worker is person + zero-width joiner + briefcase. A session name keeps both
+# intact.
 [ -n "$LOGOJI" ] || die "logoji cannot be empty"
 case "$LOGOJI" in
-  *$'\u200d'*) die "logoji cannot contain a zero-width joiner: a combined emoji is split apart in session names. Use a single one." ;;
   *[[:space:]]*) die "logoji cannot contain whitespace: pass a single emoji, not several" ;;
 esac
 

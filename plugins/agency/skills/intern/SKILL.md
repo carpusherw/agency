@@ -53,6 +53,11 @@ it reads as the office's in `claude agents`. Without `--permission-mode` it runs
 under whatever mode applies in that directory; a background session in
 `default` mode blocks on its first tool call.
 
+Claude Code starts a background session only in a folder it trusts: one whose
+trust prompt was accepted, or a folder inside one. That goes for the directory
+the intern works in and for the agency's root. Elsewhere the script stops with
+Claude Code's own line saying where to run `claude` once to accept the prompt.
+
 ## Afterwards
 
 Put the intern's session id in your `STATE.md` while it works. When its job is
