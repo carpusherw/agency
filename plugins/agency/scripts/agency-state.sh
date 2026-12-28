@@ -22,15 +22,16 @@ usage: agency-state.sh check
            there is any, finds the seat the session is running in, and prints
            one notice when that seat's STATE.md is over its budget. Silent
            otherwise, and always exits 0.
-  measure  the file's size against its budget, then every section with its
-           size in bytes, largest first.
+  measure  the file's size against its budget and its trim target, then every
+           section with its size in bytes, largest first.
   archive  copy STATE.md, byte for byte, to journal/state-archive-<date>.md
            without overwriting an earlier archive, and print where it landed.
 
   --dir    the seat's folder. Default: the working directory.
 
   The budget is 30000 bytes. AGENCY_STATE_BUDGET_BYTES overrides it, per seat
-  through that seat's settings.json `env` or for the whole machine.
+  through that seat's settings.json `env` or for the whole machine. A trim
+  aims for two thirds of the budget.
 USAGE
   exit 2
 }
@@ -47,6 +48,18 @@ budget() {
     ""|*[!0-9]*|0*) printf '%s' "$DEFAULT_BUDGET" ;;
     *) printf '%s' "$b" ;;
   esac
+}
+
+# A trim that stops just under the budget is over it again within days, so a
+# trim aims lower than the line that starts one.
+target() { printf '%s' $(( $(budget) * 2 / 3 )); }
+
+against() {
+  if [ "$1" -gt "$2" ]; then
+    printf 'over by %s' $(( $1 - $2 ))
+  else
+    printf 'under by %s' $(( $2 - $1 ))
+  fi
 }
 
 kb() { printf '%s' $(( ($1 + 500) / 1000 )); }
@@ -147,19 +160,16 @@ seat_or_die() {
 }
 
 cmd_measure() {
-  local state bytes limit verdict
+  local state bytes limit aim
   seat_or_die "$1"
   state="$SEAT_DIR/STATE.md"
   bytes="$(size_of "$state")"
   limit="$(budget)"
-  if [ "$bytes" -gt "$limit" ]; then
-    verdict="over by $((bytes - limit))"
-  else
-    verdict="under by $((limit - bytes))"
-  fi
+  aim="$(target)"
   printf '%s\n' "$state"
-  printf '%s bytes, %s lines, %s sections — budget %s (%s)\n\n' \
-    "$bytes" "$(lines_of "$state")" "$(sections_of "$state")" "$limit" "$verdict"
+  printf '%s bytes, %s lines, %s sections — budget %s (%s), trim target %s (%s)\n\n' \
+    "$bytes" "$(lines_of "$state")" "$(sections_of "$state")" \
+    "$limit" "$(against "$bytes" "$limit")" "$aim" "$(against "$bytes" "$aim")"
   printf 'sections, largest first (bytes, heading):\n'
   # Sizes are counted in bytes, which is what the budget is in. Headings are
   # cut by character, so a long one in any script still prints whole letters.
