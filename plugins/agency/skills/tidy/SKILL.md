@@ -35,9 +35,9 @@ is in your head, and trimming now is how the second half gets dropped.
 ${CLAUDE_PLUGIN_ROOT}/scripts/agency-state.sh measure
 ```
 
-It prints the file's size against its budget, then every section with its size
-in bytes, largest first. Keep this output: the check at the end goes back down
-the same list.
+It prints the file's size against its budget and its trim target, then every
+section with its size in bytes, largest first. Keep this output: the check at
+the end goes back down the same list.
 
 Go by the byte counts, not by how long the file looks. A handful of sections
 usually hold most of the weight, and one line can run to tens of thousands of
@@ -111,12 +111,17 @@ Run `measure` again. Then go back down the first list of headings and place
 every one: still in `STATE.md`, a journal entry, or the archive only. A heading
 you cannot place is one you dropped by accident.
 
-**The budget is a prompt to look, not a quota.** If everything left is open and
-the file is still over, leave it over and say so. Cutting an open thread to fit
-a number is the one way this does harm.
+**Trim to the target, not to the budget.** The target is two thirds of the
+budget. A file left just under its budget is over it again within days, and the
+seat is back here instead of working.
+
+**Neither number is a quota.** If everything left is open and the file is still
+over one of them, leave it there and say so. Cutting an open thread to fit a
+number is the one way this does harm.
 
 ## Report
 
 Tell the person you work for, in your reply rather than in tool output: the
-size before and after, where the archive is, what moved to the journal, and
+size before and after against the target, where the archive is, what moved to
+the journal, and
 each thread you could not classify, as a question they can answer.

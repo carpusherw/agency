@@ -132,8 +132,9 @@ where each open thread stands. What a later session would need from a closed
 thread goes to the journal; everything else that was cut stays in that copy. A
 seat under its budget hears nothing.
 
-The budget is a prompt to look, not a quota. Set `AGENCY_STATE_BUDGET_BYTES` in a
-seat's `settings.json` `env` to move it for that seat.
+A trim aims for two thirds of the budget, so the seat is not back over it within
+days. Neither number is a quota. Set `AGENCY_STATE_BUDGET_BYTES` in a seat's
+`settings.json` `env` to move the budget for that seat.
 
 ## Keeping an agency current
 
