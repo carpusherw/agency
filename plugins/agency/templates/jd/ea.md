@@ -59,29 +59,28 @@ starting it by hand each time.
 ## Restarting an agent
 
 ```
-claude respawn <short id>
+claude respawn <session_id>
 ```
 
-The short id is the first eight characters of the agent's roster `session_id`,
-as `claude agents` shows it; given the full id, `respawn` answers "No job
-matching". It restarts the session in place — same id, same name, same folder —
-so the agent keeps its profile, its permissions and its conversation, and the
-roster does not change. It works on a stopped session as well as a running one,
-and a running one comes back on the current Claude Code.
+`session_id` is the agent's roster entry; its first eight characters, as
+`claude agents` shows them, work too. It restarts the session in place — same
+id, same name, same folder — so the agent keeps its profile, its permissions and
+its conversation, and the roster does not change. It works on a stopped session
+as well as a running one, and a running one comes back on the current Claude
+Code.
 
 `claude respawn --all` restarts every background session on the machine, the
 person's own outside the roster included. Use it only when they ask for that.
 
 `respawn` needs the session's background record, and `claude rm` deletes it.
-When it answers "No job matching" for the short id, start the agent from its own
-folder instead:
+When it answers "No job matching", start the agent from its own folder instead:
 
 ```
 cd "<agency root>/agents/<agent.name>" && claude --bg --resume <session_id>
 ```
 
-`session_id` is that agent's own roster entry, in full and lowercase, exactly as
-`claude agents --json` prints it. A shortened id matches nothing and waits in the
+Here the id has to be in full and lowercase, exactly as `claude agents --json`
+prints it. A shortened id matches nothing and waits in the
 session picker instead of resuming, which from inside a tool call is a hang; a
 bare `claude` or `claude --continue` does the same, since both open an
 interactive session and expect a person at a terminal. `--bg` returns
